@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ta">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Young ADMK Membership Registration | தமிழ்நாடு இளைஞர் அணி உறுப்பினர் பதிவு</title>
+  <link rel="icon" href="images/admk-logo.png" type="image/png">
+  <link rel="stylesheet" href="css/youngadmk-theme.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    .reg-hero {
+      text-align: center;
+      padding: 1.5rem 1rem 2rem;
+    }
+
+    .reg-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--gold-light);
+      padding: 0.38rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .reg-hero h1 {
+      font-size: clamp(1.65rem, 3.2vw, 2.55rem);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    .reg-hero h2 {
+      font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+      color: var(--emerald-mint);
+      margin-top: 0.35rem;
+      font-weight: 700;
+    }
+
+    .reg-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .reg-form-card {
+      padding: 1.8rem;
+    }
+
+    .otp-row {
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .otp-row input {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .otp-status {
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-top: 0.35rem;
+    }
+
+    .card-sticky {
+      position: sticky;
+      top: 96px;
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.65rem;
+      margin-top: 1.25rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2500;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      max-width: 620px;
+      width: 100%;
+      padding: 1.75rem;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 1060px) {
+      .reg-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .card-sticky {
+        position: static;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <header class="site-header">
+    <nav class="navbar-full">
+      <a href="index.html" class="nav-logo-full">
+        <img src="images/admk-logo.png" alt="Young ADMK Logo" class="nav-logo-img">
+        <span class="nav-logo-main"><span class="logo-red">YOUNG</span> <span class="logo-white">ADMK</span></span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" class="active" data-i18n="nav_register">உறுப்பினர் பதிவு</a></li>
+        <li><a href="verify.html" data-i18n="nav_verify">அட்டை சரிபார்ப்பு</a></li>
+        <li><a href="admin-login.html" data-i18n="nav_admin">நிர்வாகி உள்நுழைவு</a></li>
+      </ul>
+      <div class="nav-right">
+        <button type="button" class="lang-toggle" id="langToggle" onclick="toggleLanguage()">EN / தமிழ்</button>
+        <button type="button" class="mobile-toggle"
+          onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <section class="reg-hero">
+        <div class="reg-badge" data-i18n="hero_badge">தமிழ்நாடு இளைஞர் அணி • அதிகாரப்பூர்வ பதிவு தளம்</div>
+        <h1 class="gradient-text" data-i18n="hero_title_en">YOUNG ADMK MEMBERSHIP REGISTRATION</h1>
+        <h2 data-i18n="hero_title_ta">தமிழ்நாடு இளைஞர் அணி உறுப்பினர் பதிவு</h2>
+        <p style="color:var(--text-muted);margin-top:0.55rem;" data-i18n="hero_subtitle">
+          ஒற்றுமை | ஒழுக்கம் | சேவை — உடனடி டிஜிட்டல் அடையாள அட்டை & QR சரிபார்ப்புடன்
+        </p>
+        <div id="eligibilityBanner" style="margin-top:0.8rem;font-size:0.82rem;color:var(--emerald-mint);"></div>
+      </section>
+
+      <div class="reg-layout">
+        <!-- REGISTRATION FORM -->
+        <section class="glass-panel-solid reg-form-card no-print" id="registrationFormCard">
+          <form id="membershipForm" novalidate>
+            <div class="form-section-title" data-i18n="sec_personal">1. தனிப்பட்ட விவரங்கள் (Personal Details)</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="fullName"><span data-i18n="lbl_full_name">முழுப் பெயர் (Full Name)</span><span
+                    class="req-star">*</span></label>
+                <input type="text" id="fullName" class="form-input" placeholder="e.g. Karthikeyan S" required>
+                <span class="field-error" id="err_fullName"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="dob"><span data-i18n="lbl_dob">பிறந்த தேதி (Date of Birth)</span><span
+                    class="req-star">*</span></label>
+                <input type="date" id="dob" class="form-input" required>
+                <span class="field-error" id="err_dob"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="age"><span data-i18n="lbl_age">வயது (Age - Auto)</span><span
+                    class="req-star">*</span></label>
+                <input type="number" id="age" class="form-input" readonly placeholder="Auto calculated">
+                <span class="field-error" id="err_age"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="gender"><span data-i18n="lbl_gender">பாலினம் (Gender)</span><span
+                    class="req-star">*</span></label>
+                <select id="gender" class="form-select" required>
+                  <option value="">-- Select Gender / தேர்ந்தெடுக்கவும் --</option>
+                  <option value="Male">Male / ஆண்</option>
+                  <option value="Female">Female / பெண்</option>
+                  <option value="Other">Other / பிற</option>
+                </select>
+                <span class="field-error" id="err_gender"></span>
+              </div>
+
+              <div class="form-group full-width">
+                <label for="guardianName"><span data-i18n="lbl_guardian">தந்தை / கணவர் பெயர் (Father / Husband
+                    Name)</span><span class="req-star">*</span></label>
+                <input type="text" id="guardianName" class="form-input" placeholder="Father's or Husband's full name"
+                  required>
+                <span class="field-error" id="err_guardianName"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="mobileNumber"><span data-i18n="lbl_mobile">கைபேசி எண் (Mobile Number)</span><span
+                    class="req-star">*</span></label>
+                <input type="tel" id="mobileNumber" class="form-input" maxlength="10"
+                  placeholder="10-digit Indian mobile number" required>
+                <span class="field-error" id="err_mobileNumber"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="whatsappNumber"><span data-i18n="lbl_whatsapp">வாட்ஸ்அப் எண் (WhatsApp Number)</span><span
+                    class="req-star">*</span></label>
+                <input type="tel" id="whatsappNumber" class="form-input" maxlength="10"
+                  placeholder="10-digit WhatsApp number" required>
+                <label
+                  style="font-size:0.75rem;color:var(--text-muted);display:flex;align-items:center;gap:0.35rem;margin-top:2px;">
+                  <input type="checkbox" id="sameAsMobile"> Same as Mobile Number
+                </label>
+                <span class="field-error" id="err_whatsappNumber"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="email" data-i18n="lbl_email">மின்னஞ்சல் (Email - Optional)</label>
+                <input type="email" id="email" class="form-input" placeholder="name@example.com">
+                <span class="field-error" id="err_email"></span>
+              </div>
+
+              <div class="form-group full-width">
+                <label for="photoFile" data-i18n="lbl_photo">சுயவிவரப் புகைப்படம் (Profile Photo - Optional)</label>
+                <input type="file" id="photoFile" class="form-input" accept="image/png,image/jpeg,image/webp">
+                <span style="font-size:0.74rem;color:var(--text-muted);">Max 2MB (JPG, PNG, WEBP)</span>
+              </div>
+            </div>
+
+            <div class="form-section-title" data-i18n="sec_location">2. முகவரி & தொகுதி விவரங்கள் (Location Details)
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="state"><span data-i18n="lbl_state">மாநிலம் (State)</span><span
+                    class="req-star">*</span></label>
+                <select id="state" class="form-select" required>
+                  <option value="Tamil Nadu">Tamil Nadu / தமிழ்நாடு</option>
+                  <option value="Puducherry">Puducherry / புதுச்சேரி</option>
+                </select>
+                <span class="field-error" id="err_state"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="districtId"><span data-i18n="lbl_district">மாவட்டம் (District)</span><span
+                    class="req-star">*</span></label>
+                <select id="districtId" class="form-select" required>
+                  <option value="">-- Select District / மாவட்டம் --</option>
+                </select>
+                <span class="field-error" id="err_districtId"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="talukId"><span data-i18n="lbl_taluk">வட்டம் / தாலுகா (Taluk)</span><span
+                    class="req-star">*</span></label>
+                <select id="talukId" class="form-select" required disabled>
+                  <option value="">-- Select District First --</option>
+                </select>
+                <span class="field-error" id="err_talukId"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="constituencyId"><span data-i18n="lbl_constituency">சட்டமன்றத் தொகுதி (Assembly
+                    Constituency)</span><span class="req-star">*</span></label>
+                <select id="constituencyId" class="form-select" required disabled>
+                  <option value="">-- Select District First --</option>
+                </select>
+                <span class="field-error" id="err_constituencyId"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="townVillage"><span data-i18n="lbl_town">நகரம் / கிராமம் (Town / Village)</span><span
+                    class="req-star">*</span></label>
+                <input type="text" id="townVillage" class="form-input" placeholder="Town or Village name" required>
+                <span class="field-error" id="err_townVillage"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="wardNumber"><span data-i18n="lbl_ward">வார்டு எண் (Ward Number)</span><span
+                    class="req-star">*</span></label>
+                <input type="text" id="wardNumber" class="form-input" placeholder="e.g. Ward 14" required>
+                <span class="field-error" id="err_wardNumber"></span>
+              </div>
+
+              <div class="form-group full-width">
+                <label for="fullAddress"><span data-i18n="lbl_address">முழு முகவரி (Full Address)</span><span
+                    class="req-star">*</span></label>
+                <textarea id="fullAddress" class="form-textarea" rows="2" placeholder="Door No, Street, Landmark..."
+                  required></textarea>
+                <span class="field-error" id="err_fullAddress"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="pinCode"><span data-i18n="lbl_pincode">அஞ்சல் குறியீடு (PIN Code)</span><span
+                    class="req-star">*</span></label>
+                <input type="text" id="pinCode" class="form-input" maxlength="6" placeholder="6-digit PIN code"
+                  required>
+                <span class="field-error" id="err_pinCode"></span>
+              </div>
+            </div>
+
+            <div class="form-section-title" data-i18n="sec_additional">3. கூடுதல் விவரங்கள் (Additional Details)</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="occupation"><span data-i18n="lbl_occupation">தொழில் / பணி (Occupation)</span><span
+                    class="req-star">*</span></label>
+                <input type="text" id="occupation" class="form-input" placeholder="e.g. Student, Engineer, Business"
+                  required>
+                <span class="field-error" id="err_occupation"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="education" data-i18n="lbl_education">கல்வித் தகுதி (Education Qualification -
+                  Optional)</label>
+                <input type="text" id="education" class="form-input" placeholder="e.g. B.E., B.Sc., 12th">
+              </div>
+
+              <div class="form-group full-width" style="margin-top:0.5rem;">
+                <label
+                  style="display:flex;align-items:flex-start;gap:0.6rem;font-weight:500;font-size:0.83rem;color:#d1d5db;cursor:pointer;">
+                  <input type="checkbox" id="consentAccepted" style="margin-top:4px;" required>
+                  <span>
+                    <span data-i18n="consent_text">எனது தனிப்பட்ட விவரங்களை Young ADMK உறுப்பினர் பதிவிற்காகவும்
+                      டிஜிட்டல் அடையாள அட்டை உருவாக்கத்திற்காகவும் பயன்படுத்த சம்மதிக்கிறேன்.</span>
+                    <a href="#"
+                      onclick="event.preventDefault();document.getElementById('privacyModal').classList.add('open');"
+                      style="color:var(--gold);text-decoration:underline;margin-left:4px;">Privacy Policy</a>
+                  </span>
+                </label>
+                <span class="field-error" id="err_consentAccepted"></span>
+              </div>
+            </div>
+
+            <div style="margin-top:1.5rem;display:flex;justify-content:flex-end;gap:0.75rem;">
+              <button type="submit" class="btn btn-primary" id="btnSubmitRegistration" data-i18n="btn_submit">
+                உறுப்பினர் பதிவை சமர்ப்பி (Complete Registration)
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- LIVE / GENERATED DIGITAL CR80 ID CARD -->
+        <aside class="glass-panel-solid card-sticky" id="idCardSection">
+          <h3 style="font-size:1.15rem;color:var(--gold);margin-bottom:0.35rem;" data-i18n="card_preview_title">
+            டிஜிட்டல் அடையாள அட்டை முன்னோட்டம் (CR80)
+          </h3>
+          <p id="cardModeCaption" style="font-size:0.8rem;color:var(--text-muted);margin-bottom:1.1rem;">
+            Live preview updates as you type. Official ID & QR code generated upon submission.
+          </p>
+
+          <div id="cardRenderContainer"></div>
+
+          <div class="card-actions no-print" id="cardDownloadActions" style="display:none;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnDownloadMain">Download ID Card</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnDownloadPDF" data-i18n="btn_download_pdf">PDF
+              பதிவிறக்கம்</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnDownloadPNG" data-i18n="btn_download_png">PNG
+              பதிவிறக்கம்</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.print()" data-i18n="btn_print">அச்சிடு
+              (Print)</button>
+          </div>
+
+          <div id="verifyDirectLink" style="margin-top:0.85rem;display:none;" class="no-print">
+            <a id="verifyAnchor" href="#" target="_blank"
+              style="color:var(--emerald-mint);font-size:0.82rem;text-decoration:underline;">
+              Open Public QR Verification Page →
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-logo">
+      <img src="images/admk-logo.png" alt="Logo" style="width:36px;height:36px;object-fit:contain;">
+      <span><span class="logo-red">YOUNG</span> <span class="logo-white">ADMK</span></span>
+    </div>
+    <div class="footer-motto">ஒற்றுமை | ஒழுக்கம் | சேவை</div>
+    <div class="footer-links">
+      <a href="index.html">Registration</a>
+      <a href="verify.html">Verify Membership</a>
+      <a href="admin-login.html">Admin Portal</a>
+      <a href="https://youngadmk.com/" target="_blank">youngadmk.com</a>
+    </div>
+    <div class="footer-copy">© 2026 Young ADMK - Tamil Nadu Youth Wing. All rights reserved.</div>
+  </footer>
+
+  <!-- Privacy Policy Modal -->
+  <div class="modal-backdrop" id="privacyModal">
+    <div class="glass-panel-solid modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h3 style="color:var(--gold);">Privacy Policy & Data Consent</h3>
+        <button type="button" class="btn btn-outline btn-sm"
+          onclick="document.getElementById('privacyModal').classList.remove('open')">✕</button>
+      </div>
+      <p style="font-size:0.88rem;color:#d1d5db;line-height:1.65;">
+        Young ADMK collects your registration information solely for youth wing membership enrollment, digital ID card
+        issuance, and constituency-level organizational coordination.
+        Your full mobile number and residential address are kept confidential and are <strong>never exposed</strong> on
+        the public QR verification page. Only your Membership ID, Name, District, Constituency, Registration Date, and
+        Status are shown during public verification.
+      </p>
+    </div>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/tn-data.js"></script>
+  <script src="js/cr80-card.js"></script>
+  <script src="js/register.js"></script>
+</body>
+
+</html>

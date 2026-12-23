@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Membership | Young ADMK</title>
+  <link rel="icon" href="images/ADMK LOGO 2.png" type="image/png">
+  <link rel="stylesheet" href="css/youngadmk-theme.css">
+</head>
+<body>
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <header class="site-header">
+    <nav class="navbar-full">
+      <a href="index.html" class="nav-logo-full">
+        <img src="images/ADMK LOGO 2.png" alt="Young ADMK Logo" class="nav-logo-img">
+        <span class="nav-logo-main"><span class="logo-red">YOUNG</span> <span class="logo-white">ADMK</span></span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">உறுப்பினர் பதிவு</a></li>
+        <li><a href="verify.html" class="active">அட்டை சரிபார்ப்பு</a></li>
+        <li><a href="admin-login.html">நிர்வாகி உள்நுழைவு</a></li>
+      </ul>
+      <div class="nav-right">
+        <button type="button" class="mobile-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page-main">
+    <div class="container" style="max-width:860px;">
+      <section style="text-align:center;margin-bottom:1.75rem;">
+        <h1 class="gradient-text" style="font-size:2rem;">MEMBERSHIP VERIFICATION</h1>
+        <p style="color:var(--emerald-mint);font-weight:600;">உறுப்பினர் அடையாள அட்டை சரிபார்ப்பு</p>
+      </section>
+
+      <div class="glass-panel-solid" style="padding:1.5rem;margin-bottom:1.5rem;">
+        <form id="verifySearchForm" style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+          <input type="text" id="verifyIdInput" class="form-input" style="flex:1;min-width:220px;" placeholder="Enter Membership ID (e.g. YA-2026-000001)" required>
+          <button type="submit" class="btn btn-primary">Verify Membership</button>
+        </form>
+      </div>
+
+      <div id="verifyResult"></div>
+    </div>
+  </main>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/cr80-card.js"></script>
+  <script>
+    const API_BASE = (window.location.protocol === 'file:' || (['localhost', '127.0.0.1'].includes(window.location.hostname) && window.location.port !== '3000'))
+      ? 'http://localhost:3000'
+      : '';
+
+    async function verifyMembership(id) {
+      const resultEl = document.getElementById('verifyResult');
+      if (!id) return;
+      resultEl.innerHTML = `<div class="glass-panel-solid" style="padding:1.5rem;text-align:center;color:var(--text-muted);">Verifying ${id}...</div>`;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/public/verify/${encodeURIComponent(id.trim())}`);
+        const data = await res.json();
+        if (!res.ok) {
+          resultEl.innerHTML = `
+            <div class="glass-panel-solid" style="padding:1.75rem;border-color:rgba(239,68,68,0.5);text-align:center;">
+              <span class="badge badge-danger" style="margin-bottom:0.75rem;">INVALID / NOT FOUND</span>
+              <h3 style="color:#fca5a5;">Membership ID "${id}" could not be verified.</h3>
+              <p style="color:var(--text-muted);font-size:0.86rem;margin-top:0.4rem;">Please check the Membership ID and try again.</p>
+            </div>`;
+          return;
+        }
+
+        const m = data.member;
+        const isActive = m.status === 'Registered' || m.status === 'Verified' || m.status === 'Active';
+        resultEl.innerHTML = `
+          <div class="glass-panel-solid" style="padding:1.75rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:1rem;margin-bottom:1.25rem;">
+              <div>
+                <span class="badge ${isActive ? 'badge-success' : 'badge-warning'}">${isActive ? '✓ VALID MEMBERSHIP' : m.status}</span>
+                <h2 style="margin-top:0.4rem;font-size:1.35rem;">${m.full_name}</h2>
+                <div style="color:var(--gold-light);font-family:monospace;font-weight:700;">${m.membership_id}</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:0.78rem;color:var(--text-muted);">Card Issuance Type</div>
+                <div style="font-weight:700;color:var(--emerald-mint);">${m.card_type === 'Authorized' ? 'Authorized Membership Card' : 'Registration-Issued Digital Card'}</div>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;font-size:0.88rem;margin-bottom:1.5rem;">
+              <div><span style="color:var(--text-muted);display:block;font-size:0.75rem;">District</span><strong>${m.district_name}</strong></div>
+              <div><span style="color:var(--text-muted);display:block;font-size:0.75rem;">Taluk</span><strong>${m.taluk_name}</strong></div>
+              <div><span style="color:var(--text-muted);display:block;font-size:0.75rem;">Assembly Constituency</span><strong>${m.constituency_name}</strong></div>
+              <div><span style="color:var(--text-muted);display:block;font-size:0.75rem;">Age / Gender</span><strong>${m.age} / ${m.gender}</strong></div>
+              <div><span style="color:var(--text-muted);display:block;font-size:0.75rem;">Masked Mobile</span><strong>${m.masked_mobile}</strong></div>
+              <div><span style="color:var(--text-muted);display:block;font-size:0.75rem;">Registration Date</span><strong>${YoungAdmkCard.formatDate(m.registration_date)}</strong></div>
+            </div>
+
+            <p style="font-size:0.76rem;color:var(--text-muted);border-top:1px solid rgba(255,255,255,0.08);padding-top:0.85rem;">
+              Privacy Notice: Full mobile numbers, email addresses, and residential street addresses are protected and never exposed on public verification pages.
+            </p>
+          </div>
+        `;
+      } catch {
+        resultEl.innerHTML = `<div class="glass-panel-solid" style="padding:1.5rem;color:#fca5a5;">Error connecting to verification server.</div>`;
+      }
+    }
+
+    document.getElementById('verifySearchForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('verifyIdInput').value.trim();
+      if (id) {
+        history.replaceState(null, '', `verify.html?id=${encodeURIComponent(id)}`);
+        verifyMembership(id);
+      }
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const initialId = params.get('id');
+    if (initialId) {
+      document.getElementById('verifyIdInput').value = initialId;
+      verifyMembership(initialId);
+    }
+  </script>
+</body>
+</html>

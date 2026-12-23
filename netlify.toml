@@ -1,0 +1,14 @@
+[build]
+  publish = "index.html"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+  external_node_modules = ["sql.js", "pdfkit", "exceljs", "pg", "bcryptjs", "qrcode", "multer", "express", "serverless-http"]
+  included_files = ["db/**", "services/**", "middleware/**", "index.html/images/**", "node_modules/sql.js/**", "node_modules/pdfkit/**"]
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true

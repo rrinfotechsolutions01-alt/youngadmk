@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Young ADMK</title>
+  <link rel="icon" href="images/ADMK LOGO 2.png" type="image/png">
+  <link rel="stylesheet" href="css/youngadmk-theme.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    .admin-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+    }
+    .tab-btn {
+      padding: 0.58rem 1.15rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(6,78,59,0.22);
+      color: #e5e7eb;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--gold), var(--gold-hover));
+      color: #011510;
+      border-color: var(--gold);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      padding: 1.2rem;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--emerald-mint); text-transform: uppercase; font-weight: 700; }
+    .stat-value { font-size: 2rem; font-weight: 900; font-family: var(--font-display); color: #fff; margin-top: 0.25rem; }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+    .chart-card { padding: 1.25rem; }
+    .chart-card h3 { font-size: 0.98rem; color: var(--gold); margin-bottom: 0.85rem; }
+    .table-wrap { overflow-x: auto; }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    table.data-table th, table.data-table td {
+      padding: 0.7rem 0.65rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      text-align: left;
+      white-space: nowrap;
+    }
+    table.data-table th {
+      color: var(--gold);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      background: rgba(1, 21, 16, 0.9);
+    }
+    table.data-table tr:hover td { background: rgba(6, 78, 59, 0.25); }
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; z-index: 2500; padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { max-width: 720px; width: 100%; padding: 1.5rem; max-height: 90vh; overflow-y: auto; }
+    @media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <header class="site-header">
+    <nav class="navbar-full">
+      <a href="index.html" class="nav-logo-full">
+        <img src="images/ADMK LOGO 2.png" alt="Young ADMK Logo" class="nav-logo-img">
+        <span class="nav-logo-main"><span class="logo-red">YOUNG</span> <span class="logo-white">ADMK</span> <span style="font-size:0.75rem;color:var(--gold);margin-left:6px;">ADMIN</span></span>
+      </a>
+      <div class="nav-right">
+        <span id="adminBadge" style="font-size:0.82rem;color:var(--emerald-mint);font-weight:700;"></span>
+        <a href="index.html" class="btn btn-outline btn-sm">Public Portal</a>
+        <button type="button" class="btn btn-danger btn-sm" id="btnLogout">Logout</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <div class="admin-tabs">
+        <button class="tab-btn active" data-tab="overview">Dashboard & Analytics</button>
+        <button class="tab-btn" data-tab="members">Member Management</button>
+        <button class="tab-btn" data-tab="excel">Excel Export (.xlsx)</button>
+        <button class="tab-btn" data-tab="locations">Districts, Taluks & Constituencies</button>
+        <button class="tab-btn" data-tab="settings">Eligibility, Logs & Backup</button>
+      </div>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section class="tab-panel active" id="tab-overview">
+        <div class="stats-grid" id="summaryCards">
+          <div class="glass-panel-solid stat-card"><div class="stat-label">Total Registered Members</div><div class="stat-value" id="statTotal">0</div></div>
+          <div class="glass-panel-solid stat-card"><div class="stat-label">Today's Registrations</div><div class="stat-value" id="statToday">0</div></div>
+          <div class="glass-panel-solid stat-card"><div class="stat-label">This Month's Registrations</div><div class="stat-value" id="statMonth">0</div></div>
+          <div class="glass-panel-solid stat-card"><div class="stat-label">District Count</div><div class="stat-value" id="statDistricts">0</div></div>
+          <div class="glass-panel-solid stat-card"><div class="stat-label">Pending Registrations</div><div class="stat-value" id="statPending">0</div></div>
+          <div class="glass-panel-solid stat-card"><div class="stat-label">Successfully Registered</div><div class="stat-value" id="statSuccess">0</div></div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="glass-panel-solid chart-card"><h3>District-wise Membership</h3><canvas id="chartDistrict"></canvas></div>
+          <div class="glass-panel-solid chart-card"><h3>Taluk-wise Membership</h3><canvas id="chartTaluk"></canvas></div>
+          <div class="glass-panel-solid chart-card"><h3>Monthly Registration Trend</h3><canvas id="chartMonthly"></canvas></div>
+          <div class="glass-panel-solid chart-card"><h3>Gender Distribution</h3><canvas id="chartGender"></canvas></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: MEMBERS TABLE -->
+      <section class="tab-panel" id="tab-members">
+        <div class="glass-panel-solid" style="padding:1.25rem;">
+          <div class="filter-bar">
+            <input type="text" id="searchQuery" class="form-input" placeholder="Search ID, Name, or Mobile...">
+            <select id="filterDistrict" class="form-select"><option value="">All Districts</option></select>
+            <select id="filterTaluk" class="form-select"><option value="">All Taluks</option></select>
+            <input type="date" id="filterDate" class="form-input" title="Registration Date">
+            <select id="filterStatus" class="form-select">
+              <option value="">All Statuses</option>
+              <option value="Registered">Registered</option>
+              <option value="Pending">Pending</option>
+              <option value="Verified">Verified</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+            <button type="button" class="btn btn-primary btn-sm" id="btnApplyFilters">Search / Filter</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>S.No</th>
+                  <th>Membership ID</th>
+                  <th>Full Name</th>
+                  <th>Age</th>
+                  <th>Gender</th>
+                  <th>Mobile Number</th>
+                  <th>District</th>
+                  <th>Taluk</th>
+                  <th>Assembly Constituency</th>
+                  <th>Occupation</th>
+                  <th>Registration Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="membersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: EXCEL EXPORT -->
+      <section class="tab-panel" id="tab-excel">
+        <div class="glass-panel-solid" style="padding:1.5rem;">
+          <h2 style="color:var(--gold);font-size:1.25rem;margin-bottom:0.4rem;">Excel Member Database Export (.xlsx)</h2>
+          <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1.25rem;">
+            Exports include all 21 columns with Tamil UTF-8 support, styled headers, auto-filters, and formatted dates.
+          </p>
+
+          <div class="form-grid" style="margin-bottom:1.25rem;">
+            <div class="form-group">
+              <label for="expDistrict">District (for District-wise export)</label>
+              <select id="expDistrict" class="form-select"><option value="">-- Select District --</option></select>
+            </div>
+            <div class="form-group">
+              <label for="expTaluk">Taluk (for Taluk-wise export)</label>
+              <select id="expTaluk" class="form-select"><option value="">-- Select Taluk --</option></select>
+            </div>
+            <div class="form-group">
+              <label for="expConstituency">Constituency (for Constituency-wise export)</label>
+              <select id="expConstituency" class="form-select"><option value="">-- Select Constituency --</option></select>
+            </div>
+            <div class="form-group">
+              <label>Custom Date Range</label>
+              <div style="display:flex;gap:0.5rem;">
+                <input type="date" id="expFrom" class="form-input">
+                <input type="date" id="expTo" class="form-input">
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
+            <button class="btn btn-primary btn-sm" onclick="exportExcel('all')">1. Download All Members</button>
+            <button class="btn btn-secondary btn-sm" onclick="exportExcel('district')">2. Download District-wise</button>
+            <button class="btn btn-secondary btn-sm" onclick="exportExcel('taluk')">3. Download Taluk-wise</button>
+            <button class="btn btn-secondary btn-sm" onclick="exportExcel('constituency')">4. Download Constituency-wise</button>
+            <button class="btn btn-outline btn-sm" onclick="exportExcel('today')">5. Download Today's Registrations</button>
+            <button class="btn btn-outline btn-sm" onclick="exportExcel('monthly')">6. Download Monthly Registrations</button>
+            <button class="btn btn-outline btn-sm" onclick="exportExcel('range')">7. Download Custom Date Range</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LOCATIONS -->
+      <section class="tab-panel" id="tab-locations">
+        <div class="charts-grid">
+          <div class="glass-panel-solid" style="padding:1.25rem;">
+            <h3 style="color:var(--gold);margin-bottom:0.75rem;">Districts</h3>
+            <form id="addDistrictForm" style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;">
+              <input type="text" id="distNameEn" class="form-input" style="flex:1;" placeholder="District (English)" required>
+              <input type="text" id="distNameTa" class="form-input" style="flex:1;" placeholder="மாவட்டம் (Tamil)" required>
+              <button type="submit" class="btn btn-primary btn-sm">Add District</button>
+            </form>
+            <div id="districtsList" style="max-height:280px;overflow-y:auto;font-size:0.84rem;"></div>
+          </div>
+
+          <div class="glass-panel-solid" style="padding:1.25rem;">
+            <h3 style="color:var(--gold);margin-bottom:0.75rem;">Taluks (Mapped to District)</h3>
+            <form id="addTalukForm" style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;">
+              <select id="talukDistId" class="form-select" style="flex:1;" required></select>
+              <input type="text" id="talukNameEn" class="form-input" style="flex:1;" placeholder="Taluk (English)" required>
+              <input type="text" id="talukNameTa" class="form-input" style="flex:1;" placeholder="வட்டம் (Tamil)" required>
+              <button type="submit" class="btn btn-primary btn-sm">Add Taluk</button>
+            </form>
+            <div id="taluksList" style="max-height:280px;overflow-y:auto;font-size:0.84rem;"></div>
+          </div>
+
+          <div class="glass-panel-solid" style="padding:1.25rem;">
+            <h3 style="color:var(--gold);margin-bottom:0.75rem;">Assembly Constituencies</h3>
+            <form id="addConstForm" style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;">
+              <select id="constDistId" class="form-select" style="flex:1;" required></select>
+              <input type="text" id="constNameEn" class="form-input" style="flex:1;" placeholder="Constituency (EN)" required>
+              <input type="text" id="constNameTa" class="form-input" style="flex:1;" placeholder="தொகுதி (TA)" required>
+              <button type="submit" class="btn btn-primary btn-sm">Add Constituency</button>
+            </form>
+            <div id="constsList" style="max-height:280px;overflow-y:auto;font-size:0.84rem;"></div>
+          </div>
+
+          <div class="glass-panel-solid" style="padding:1.25rem;">
+            <h3 style="color:var(--gold);margin-bottom:0.75rem;">Wards</h3>
+            <form id="addWardForm" style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;">
+              <select id="wardDistId" class="form-select" style="flex:1;" required></select>
+              <input type="text" id="wardNumberInput" class="form-input" style="flex:1;" placeholder="Ward Number" required>
+              <input type="text" id="wardTownInput" class="form-input" style="flex:1;" placeholder="Town / Village">
+              <button type="submit" class="btn btn-primary btn-sm">Add Ward</button>
+            </form>
+            <div id="wardsList" style="max-height:280px;overflow-y:auto;font-size:0.84rem;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: SETTINGS, LOGS & BACKUP -->
+      <section class="tab-panel" id="tab-settings">
+        <div class="charts-grid">
+          <div class="glass-panel-solid" style="padding:1.25rem;">
+            <h3 style="color:var(--gold);margin-bottom:0.85rem;">Membership Eligibility Rules</h3>
+            <form id="eligibilityForm" class="form-grid">
+              <div class="form-group">
+                <label>Minimum Age</label>
+                <input type="number" id="ruleMinAge" class="form-input" min="15" max="60" required>
+              </div>
+              <div class="form-group">
+                <label>Maximum Age</label>
+                <input type="number" id="ruleMaxAge" class="form-input" min="18" max="80" required>
+              </div>
+              <div class="form-group">
+                <label>OTP Verification Required</label>
+                <select id="ruleRequireOtp" class="form-select">
+                  <option value="true">Yes (Required)</option>
+                  <option value="false">No (Optional)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Default Registration Status</label>
+                <select id="ruleDefaultStatus" class="form-select">
+                  <option value="Registered">Registered</option>
+                  <option value="Pending">Pending</option>
+                </select>
+              </div>
+              <div class="form-group full-width">
+                <button type="submit" class="btn btn-primary btn-sm">Save Eligibility Rules</button>
+              </div>
+            </form>
+            <div style="margin-top:1.5rem;border-top:1px solid rgba(255,255,255,0.1);padding-top:1rem;">
+              <h4 style="color:var(--emerald-mint);margin-bottom:0.5rem;">Database Backup</h4>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnDownloadBackup">Download Full JSON Backup</button>
+            </div>
+          </div>
+
+          <div class="glass-panel-solid" style="padding:1.25rem;">
+            <h3 style="color:var(--gold);margin-bottom:0.85rem;">Admin Activity Logs</h3>
+            <div id="activityLogsList" style="max-height:360px;overflow-y:auto;font-size:0.8rem;"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- View/Edit/Card Modal -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="glass-panel-solid modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h3 id="adminModalTitle" style="color:var(--gold);">Member Details</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('adminModal').classList.remove('open')">✕</button>
+      </div>
+      <div id="adminModalBody"></div>
+    </div>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/cr80-card.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
